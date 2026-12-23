@@ -71,6 +71,10 @@ Not to a GameCube controller: its bytes are passed on in the same call that read
 - Online play sees what it always sees: the inputs of a GameCube controller. Tournaments may have their own rules about controllers.
 - The Flatpak version of Dolphin needs the file inside its sandbox. I have not tried that yet. If you do, please tell me how it went.
 
+### Windows and macOS
+
+gcfill is for Linux only. On Windows and macOS, Dolphin has libusb built in, so there is no library call to step into. What Dolphin can do there by itself: under **Controllers**, set each port on its own, for example port 1 to **GameCube Adapter for Wii U** and port 2 to **Standard Controller** with a gamepad mapped to it. The ports are then fixed for the game.
+
 ## How it works
 
 Dolphin reads the adapter through a system library, libusb, one report of 37 bytes for all four slots at a time. `LD_PRELOAD` puts gcfill between the two. It lets the real call run, looks at which slots are empty, and writes the state of a waiting gamepad there in the adapter's own format. Nothing in Dolphin is changed, and nothing is installed. It is [one C file](gcfill.c).
