@@ -6,14 +6,14 @@
 
 ![A GameCube adapter with GameCube controllers in slots 1 and 3. gcfill puts gamepads into slots 2 and 4, and Dolphin sees four GameCube controllers.](docs/how-it-works.svg)
 
-[Dolphin](https://dolphin-emu.org) can use a GameCube controller adapter or ordinary gamepads, but which one is set per port, before the game starts. gcfill does it while you play:
+Dolphin can use a GameCube controller adapter or ordinary gamepads, but which one is set per port, before the game starts. gcfill does it while you play:
 
 - **Your GameCube controllers keep their slots.** What they send reaches Dolphin byte for byte.
-- **Any other gamepad gets the next empty slot,** as soon as it is switched on.
+- **A gamepad gets the next empty slot,** as soon as it is switched on.
 - **Join and leave in the middle of a game.** A pad that falls asleep frees its slot. Plug a GameCube controller into a slot a pad is using, and the pad moves on to the next one.
 - **Nothing to map.** To the game, everyone holds a GameCube controller.
 
-It works with everything that reads the adapter the way Dolphin does: Dolphin itself, [Slippi](https://slippi.gg) for Melee, and Dolphin builds for mods such as Project+.
+It is for [Dolphin](https://dolphin-emu.org) and the programs built from it: [Slippi](https://slippi.gg) for Melee, and the Dolphin that comes with mods such as Project+.
 
 ## Quick start
 
@@ -35,9 +35,16 @@ LD_PRELOAD="$PWD/gcfill.so" ./Slippi_Online-x86_64.AppImage
 
 The adapter has to be plugged in, even when only gamepads play. Without it Dolphin has nothing to read.
 
+### If nothing happens
+
+- The path to `gcfill.so` must not contain a space: `LD_PRELOAD` splits its list there.
+- Dolphin has to use your system's libusb. `ldd "$(command -v dolphin-emu)" | grep libusb` prints a line if it does. A build with its own copy inside can't be reached.
+- One pad takes two slots? That is Steam Input, which adds a copy of every pad. Close Steam, or turn Steam Input off for it.
+- You may need permission to read `/dev/input/event*`. On most desktops you have it for gamepads.
+
 ## Buttons
 
-By position, not by label, so your thumbs find what a GameCube controller has there:
+By position, not by label:
 
 | GameCube | Gamepad |
 | --- | --- |
@@ -56,7 +63,7 @@ Not to a GameCube controller: its bytes are passed on in the same call that read
 
 ## Good to know
 
-- Gamepads with two sticks count. Keyboards, mice and guitars do not.
+- Any gamepad with two sticks that Linux knows as one: Xbox, PlayStation, Switch Pro, 8BitDo and so on. Triggers that are only buttons are pulled all the way. So far I have played with 8BitDo pads; the others are tested with virtual pads that have their layout.
 - Rumble goes to GameCube controllers only, not to gamepads.
 - Which pad gets which slot follows the order in which they connect.
 - Online play sees what it always sees: the inputs of a GameCube controller. Tournaments may have their own rules about controllers.
@@ -75,6 +82,7 @@ cc -shared -fPIC -O2 -o gcfill.so gcfill.c -ldl -lpthread -lm
 ```
 
 ```sh
+cc -shared -fPIC -O2 -o tests/fakeusb.so tests/fakeusb.c
 python3 tests/test_merge.py          # who gets which slot, and every button; needs nothing else
 sudo python3 tests/test_devices.py   # with virtual gamepads and a stand-in adapter; needs python-evdev and /dev/uinput
 ```

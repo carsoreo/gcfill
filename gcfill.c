@@ -32,12 +32,11 @@ enum { SIZE = 37, SLOTS = 4, MOST = 8, NEUTRAL = 8 };     /* NEUTRAL: reports at
 enum { FREE, PLAYS, LEFT };                               /* the finder makes FREE to PLAYS and LEFT to FREE, the reader PLAYS to LEFT */
 
 struct pad {
-    _Atomic int state; int fd, number; struct input_absinfo abs[6];
+    _Atomic int state; int fd, number, code[6], swapped; struct input_absinfo abs[6];      /* code: this pad's axes, -1: it has none */
     _Atomic uint64_t now;                                 /* the 8 bytes of a slot after its first: always whole */
     _Atomic int here;                                     /* counts up at every connection; 0: gone */
 };
 static struct pad pads[MOST];
-static const int AXES[6] = { ABS_X, ABS_Y, ABS_RX, ABS_RY, ABS_Z, ABS_RZ };
 
 /* ---- from a pad to the bytes of a slot */
 
@@ -97,19 +96,31 @@ static void call(int who) { uint64_t one = 1; if (write(who, &one, 8) < 0) retur
 
 static int has(const unsigned long *bits, int n) { return bits[n / (8 * sizeof *bits)] >> n % (8 * sizeof *bits) & 1; }
 
-static int is_pad(int fd) {                               /* two sticks and the buttons of a pad; not the guitar, not a keyboard */
-    unsigned long key[KEY_MAX / (8 * sizeof(long)) + 1] = { 0 }, abs[ABS_MAX / (8 * sizeof(long)) + 1] = { 0 }; char name[128] = "";
-    ioctl(fd, EVIOCGBIT(EV_KEY, sizeof key), key); ioctl(fd, EVIOCGBIT(EV_ABS, sizeof abs), abs); ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
-    return has(key, BTN_SOUTH) && has(key, BTN_START) && has(abs, ABS_X) && has(abs, ABS_Y) && has(abs, ABS_RX) && has(abs, ABS_RY) && !strcasestr(name, "x-plorer") && !strcasestr(name, "guitar");
+/* Is it a gamepad with two sticks? Not a guitar, a keyboard or a mouse. Fills in where this one has what: most drivers have the
+   right stick on RX and RY and the triggers on Z and RZ; some have the stick on Z and RZ and the triggers on BRAKE and GAS; and
+   triggers can be mere buttons */
+static int is_pad(int fd, struct pad *p) {
+    unsigned long key[KEY_MAX / (8 * sizeof(long)) + 1] = { 0 }, abs[ABS_MAX / (8 * sizeof(long)) + 1] = { 0 }; char name[128] = ""; struct input_id id = { 0 };
+    ioctl(fd, EVIOCGBIT(EV_KEY, sizeof key), key); ioctl(fd, EVIOCGBIT(EV_ABS, sizeof abs), abs); ioctl(fd, EVIOCGNAME(sizeof name - 1), name); ioctl(fd, EVIOCGID, &id);
+    int usual = has(abs, ABS_RX) && has(abs, ABS_RY), other = !usual && has(abs, ABS_Z) && has(abs, ABS_RZ);
+    int code[6] = { ABS_X, ABS_Y, usual ? ABS_RX : ABS_Z, usual ? ABS_RY : ABS_RZ, usual ? ABS_Z : ABS_BRAKE, usual ? ABS_RZ : ABS_GAS };
+    if (!has(key, BTN_SOUTH) || !has(key, BTN_START) || !has(abs, ABS_X) || !has(abs, ABS_Y) || !(usual || other) || strcasestr(name, "x-plorer") || strcasestr(name, "guitar")) return 0;
+    for (int i = 0; i < 6; i++) p->code[i] = has(abs, code[i]) && ioctl(fd, EVIOCGABS(code[i]), &p->abs[i]) >= 0 && p->abs[i].maximum > p->abs[i].minimum ? code[i] : -1;
+    p->swapped = id.vendor != 0x054c && id.vendor != 0x057e;          /* Sony and Nintendo call the top button NORTH, all others the left one */
+    return 1;
 }
 
 static void read_state(struct pad *p) {                   /* the kernel's own state, not a sum of changes: nothing can get lost */
-    static const int code[8] = { BTN_EAST, BTN_SOUTH, BTN_WEST, BTN_NORTH, /* the kernel calls the top one WEST */ BTN_TL, BTN_TR, BTN_START, BTN_SELECT };
+    const int code[8] = { BTN_EAST, BTN_SOUTH, p->swapped ? BTN_WEST : BTN_NORTH, p->swapped ? BTN_NORTH : BTN_WEST, BTN_TL, BTN_TR, BTN_START, BTN_SELECT };
     unsigned long key[KEY_MAX / (8 * sizeof(long)) + 1] = { 0 }; double axis[6]; unsigned keys = 0; struct input_absinfo hx = { 0 }, hy = { 0 }, a;
     if (ioctl(p->fd, EVIOCGKEY(sizeof key), key) < 0) return;
     for (int i = 0; i < 8; i++) keys |= (unsigned)has(key, code[i]) << i;
-    for (int i = 0; i < 6; i++) axis[i] = ioctl(p->fd, EVIOCGABS(AXES[i]), &a) < 0 ? (i < 4 ? 0 : -1) : part(&p->abs[i], a.value);
+    for (int i = 0; i < 6; i++) {
+        if (p->code[i] >= 0 && ioctl(p->fd, EVIOCGABS(p->code[i]), &a) >= 0) axis[i] = part(&p->abs[i], a.value);
+        else axis[i] = i < 4 ? 0 : has(key, i == 4 ? BTN_TL2 : BTN_TR2) ? 1 : -1;
+    }
     ioctl(p->fd, EVIOCGABS(ABS_HAT0X), &hx); ioctl(p->fd, EVIOCGABS(ABS_HAT0Y), &hy);
+    hx.value += has(key, BTN_DPAD_RIGHT) - has(key, BTN_DPAD_LEFT); hy.value += has(key, BTN_DPAD_DOWN) - has(key, BTN_DPAD_UP);
     atomic_store(&p->now, gcfill_bytes(keys, axis, hx.value, hy.value));
 }
 
@@ -121,10 +132,9 @@ static void look(void) {                                  /* new pads; at the st
             for (int k = 0; k < MOST; k++) { if (atomic_load(&pads[k].state) != FREE) known |= pads[k].number == number; else if (!p) p = &pads[k]; }
             snprintf(path, sizeof path, "/dev/input/%s", list[i]->d_name);
             if (!known && p && (fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)) >= 0) {
-                if (is_pad(fd)) {
-                    p->fd = fd; p->number = number;
-                    for (int a = 0; a < 6; a++) if (ioctl(fd, EVIOCGABS(AXES[a]), &p->abs[a]) < 0) memset(&p->abs[a], 0, sizeof p->abs[a]);
-                    read_state(p); atomic_store(&p->state, PLAYS); atomic_store(&p->here, ++count); call(to_reader);
+                if (is_pad(fd, p)) {
+                    p->fd = fd; p->number = number; read_state(p);
+                    atomic_store(&p->here, ++count); atomic_store(&p->state, PLAYS); call(to_reader);       /* in this order: from PLAYS on it is the reader's */
                 } else close(fd);
             }
         }

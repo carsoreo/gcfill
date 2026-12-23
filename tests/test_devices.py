@@ -22,10 +22,10 @@ def read(times=1):
     return code, [list(data[1 + 9 * s:10 + 9 * s]) for s in range(4)]
 
 
-def pad(name="A gamepad", sticks=True):
+def pad(name="A gamepad", sticks=True, axes=None, keys=(), vendor=0x2dc8):
     s, t, h = AbsInfo(0, -32768, 32767, 16, 128, 0), AbsInfo(0, 0, 255, 0, 0, 0), AbsInfo(0, -1, 1, 0, 0, 0)
-    axes = [(e.ABS_X, s), (e.ABS_Y, s), (e.ABS_Z, t), (e.ABS_RZ, t), (e.ABS_HAT0X, h), (e.ABS_HAT0Y, h)] + ([(e.ABS_RX, s), (e.ABS_RY, s)] if sticks else [])
-    ui = UInput({e.EV_KEY: [e.BTN_SOUTH, e.BTN_EAST, e.BTN_NORTH, e.BTN_WEST, e.BTN_TL, e.BTN_TR, e.BTN_START, e.BTN_SELECT, e.BTN_MODE], e.EV_ABS: axes}, name=name); time.sleep(1.2); return ui
+    axes = axes or [(e.ABS_X, s), (e.ABS_Y, s), (e.ABS_Z, t), (e.ABS_RZ, t), (e.ABS_HAT0X, h), (e.ABS_HAT0Y, h)] + ([(e.ABS_RX, s), (e.ABS_RY, s)] if sticks else [])
+    ui = UInput({e.EV_KEY: [e.BTN_SOUTH, e.BTN_EAST, e.BTN_NORTH, e.BTN_WEST, e.BTN_TL, e.BTN_TR, e.BTN_START, e.BTN_SELECT, e.BTN_MODE, *keys], e.EV_ABS: axes}, name=name, vendor=vendor); time.sleep(1.2); return ui
 
 
 def press(ui, *events):
@@ -70,8 +70,23 @@ class Tests(unittest.TestCase):
             press(a, (e.EV_ABS, e.ABS_X, x), (e.EV_ABS, e.ABS_Y, y), (e.EV_ABS, e.ABS_RX, y), (e.EV_ABS, e.ABS_RY, x)); s = read(2)[1][0]
             for got, w in zip(s[3:5], want): self.assertLessEqual(abs(got - w), 1, (x, y, s))
 
+    def test_a_pad_whose_triggers_are_buttons(self):
+        """as a Switch Pro controller has them; Nintendo and Sony also name the top button as it lies"""
+        s, h = AbsInfo(0, -32767, 32767, 250, 500, 0), AbsInfo(0, -1, 1, 0, 0, 0)
+        a = self.pad(axes=[(e.ABS_X, s), (e.ABS_Y, s), (e.ABS_RX, s), (e.ABS_RY, s), (e.ABS_HAT0X, h), (e.ABS_HAT0Y, h)], keys=(e.BTN_TL2, e.BTN_TR2), vendor=0x057e); self.assertEqual(read(10)[1][0], [0x14] + REST)
+        press(a, (e.EV_KEY, e.BTN_TL2, 1), (e.EV_KEY, e.BTN_NORTH, 1)); self.assertEqual(read(2)[1][0], [0x14, 4, 8, 128, 128, 128, 128, 255, 0])
+
+    def test_a_pad_with_its_right_stick_elsewhere(self):
+        """as some drivers have it over Bluetooth: the stick on Z and RZ, the triggers on BRAKE and GAS"""
+        s, t = AbsInfo(32768, 0, 65535, 0, 0, 0), AbsInfo(0, 0, 1023, 0, 0, 0)
+        a = self.pad(axes=[(e.ABS_X, s), (e.ABS_Y, s), (e.ABS_Z, s), (e.ABS_RZ, s), (e.ABS_BRAKE, t), (e.ABS_GAS, t)], vendor=0x045e); self.assertEqual(read(10)[1][0], [0x14] + REST)
+        press(a, (e.EV_ABS, e.ABS_Z, 65535), (e.EV_ABS, e.ABS_GAS, 1023)); self.assertEqual(read(2)[1][0], [0x14, 0, 4, 128, 128, 228, 128, 0, 255])
+
+    def test_a_d_pad_of_buttons(self):
+        a = self.pad(keys=(e.BTN_DPAD_UP, e.BTN_DPAD_DOWN, e.BTN_DPAD_LEFT, e.BTN_DPAD_RIGHT)); read(10); press(a, (e.EV_KEY, e.BTN_DPAD_UP, 1), (e.EV_KEY, e.BTN_DPAD_LEFT, 1)); self.assertEqual(read(2)[1][0][1], 128 + 16)
+
     def test_not_the_guitar(self):
-        self.pad("RedOctane Guitar Hero X-plorer"); self.pad("one stick", sticks=False); self.assertEqual([x[0] for x in read(10)[1]], [4] * 4)
+        self.pad("RedOctane Guitar Hero X-plorer"); s = AbsInfo(0, -32768, 32767, 16, 128, 0); self.pad("one stick", axes=[(e.ABS_X, s), (e.ABS_Y, s)]); self.assertEqual([x[0] for x in read(10)[1]], [4] * 4)
 
     def test_more_pads_than_slots(self):
         adapter(0); [self.pad() for _ in range(5)]; _, s = read(10); self.assertEqual([x[0] for x in s], [0x14] * 4); self.assertEqual(s[0], REAL)
