@@ -104,6 +104,11 @@ int gcfill_held(const uint8_t *report, int64_t ms, int64_t since[SLOTS]) {      
     return yes;
 }
 
+static void announce(void) {                              /* GCFILL_QUIT_FILE: written when the game is about to close, for whoever watches it */
+    const char *path = getenv("GCFILL_QUIT_FILE"); int fd = path && *path ? open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644) : -1;
+    if (fd >= 0) { if (write(fd, "quit\n", 5) < 0) {} close(fd); }
+}
+
 /* ---- two threads: one finds the pads, which can take half a second, the other only reads them */
 
 static int to_reader = -1, to_finder = -1;
@@ -213,8 +218,9 @@ int libusb_interrupt_transfer(void *device, unsigned char end, unsigned char *da
         for (int k = 0; k < MOST; k++) { here[k] = atomic_load(&pads[k].here); now[k] = atomic_load(&pads[k].now); }
         gcfill_merge(data, here, now, seats);
         if (quit) {
-            static int64_t since[SLOTS], asked; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); int64_t ms = t.tv_sec * 1000LL + t.tv_nsec / 1000000 + 1;
-            if (!asked && gcfill_held(data, ms, since)) { asked = ms; kill(getpid(), SIGTERM); }
+            static int64_t since[SLOTS], asked; static int sent; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); int64_t ms = t.tv_sec * 1000LL + t.tv_nsec / 1000000 + 1;
+            if (!asked && gcfill_held(data, ms, since)) { asked = ms; announce(); }
+            else if (asked && !sent && ms - asked >= 200) { sent = 1; kill(getpid(), SIGTERM); }       /* time to take a last picture */
             else if (asked && ms - asked > 4000) _exit(0);                    /* still here: the first process of a container does not get the signal */
         }
     }

@@ -57,7 +57,7 @@ By position, not by label:
 
 Start with `GCFILL_SWAP_AB=1` to have A at the bottom and B at the right.
 
-Start with `GCFILL_QUIT=1` to close the game by holding Z and Start for two seconds, on any of the controllers.
+Start with `GCFILL_QUIT=1` to close the game by holding Z and Start for two seconds, on any of the controllers. A script that wants to know can watch a file: `GCFILL_QUIT_FILE=/path/to/file` writes it 0.2 seconds before.
 
 ## Does it add delay?
 
