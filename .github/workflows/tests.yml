@@ -1,0 +1,16 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cc -shared -fPIC -O2 -Wall -Wextra -Werror -o gcfill.so gcfill.c -ldl -lpthread -lm
+      - run: cc -shared -fPIC -O2 -Wall -Wextra -Werror -o tests/fakeusb.so tests/fakeusb.c
+      - run: python3 tests/test_merge.py
+      - run: sudo apt-get install -yq python3-evdev && sudo modprobe uinput
+      - run: sudo python3 tests/test_devices.py

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="GameCube controllers in slots 1 and 3, gamepads in slots 2 and 4, four GameCube controllers in Dolphin">
+<rect width="960" height="430" rx="18" fill="#14161c"/>
+<text x="120" y="40" font-size="17" fill="#a3a9ba" font-weight="600" text-anchor="middle">On the couch</text>
+<text x="430" y="40" font-size="17" fill="#a3a9ba" font-weight="600" text-anchor="middle">The adapter’s slots</text>
+<text x="800" y="40" font-size="17" fill="#a3a9ba" font-weight="600" text-anchor="middle">What Dolphin sees</text>
+<rect x="345" y="58" width="170" height="332" rx="16" fill="#1e212b" stroke="#343947" stroke-width="1.5"/>
+<g transform="translate(120 92)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<path d="M196 92 H380" stroke="#8f7cf6" stroke-width="3"/>
+<circle cx="430" cy="92" r="29" fill="#14161c" stroke="#8f7cf6" stroke-width="3"/>
+<text x="430" y="100" font-size="23" fill="#eef0f6" font-weight="700" text-anchor="middle">1</text>
+<path d="M462 92 H716" stroke="#8f7cf6" stroke-width="3"/><path d="M708 85 l10 7 l-10 7" stroke="#8f7cf6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(800 92)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<g transform="translate(120 176)"><path d="M-42-22C-58-20-68 20-60 34C-52 45-40 34-31 22H31C40 34 52 45 60 34C68 20 58-20 42-22Z" fill="#2fb9a0"/>
+<circle cx="-36" cy="-6" r="8" fill="#14161c"/><circle cx="18" cy="9" r="8" fill="#14161c"/>
+<circle cx="37" cy="-14" r="3.8" fill="#eef0f6"/>
+<circle cx="37" cy="2" r="3.8" fill="#eef0f6"/>
+<circle cx="29" cy="-6" r="3.8" fill="#eef0f6"/>
+<circle cx="45" cy="-6" r="3.8" fill="#eef0f6"/>
+<path d="M-24 9h12M-18 3v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<path d="M196 176 H380" stroke="#2fb9a0" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<circle cx="430" cy="176" r="29" fill="#14161c" stroke="#2fb9a0" stroke-width="3"/>
+<text x="430" y="184" font-size="23" fill="#eef0f6" font-weight="700" text-anchor="middle">2</text>
+<path d="M462 176 H716" stroke="#2fb9a0" stroke-width="3"/><path d="M708 169 l10 7 l-10 7" stroke="#2fb9a0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(800 176)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<g transform="translate(120 260)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<path d="M196 260 H380" stroke="#8f7cf6" stroke-width="3"/>
+<circle cx="430" cy="260" r="29" fill="#14161c" stroke="#8f7cf6" stroke-width="3"/>
+<text x="430" y="268" font-size="23" fill="#eef0f6" font-weight="700" text-anchor="middle">3</text>
+<path d="M462 260 H716" stroke="#8f7cf6" stroke-width="3"/><path d="M708 253 l10 7 l-10 7" stroke="#8f7cf6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(800 260)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<g transform="translate(120 344)"><path d="M-42-22C-58-20-68 20-60 34C-52 45-40 34-31 22H31C40 34 52 45 60 34C68 20 58-20 42-22Z" fill="#2fb9a0"/>
+<circle cx="-36" cy="-6" r="8" fill="#14161c"/><circle cx="18" cy="9" r="8" fill="#14161c"/>
+<circle cx="37" cy="-14" r="3.8" fill="#eef0f6"/>
+<circle cx="37" cy="2" r="3.8" fill="#eef0f6"/>
+<circle cx="29" cy="-6" r="3.8" fill="#eef0f6"/>
+<circle cx="45" cy="-6" r="3.8" fill="#eef0f6"/>
+<path d="M-24 9h12M-18 3v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<path d="M196 344 H380" stroke="#2fb9a0" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<circle cx="430" cy="344" r="29" fill="#14161c" stroke="#2fb9a0" stroke-width="3"/>
+<text x="430" y="352" font-size="23" fill="#eef0f6" font-weight="700" text-anchor="middle">4</text>
+<path d="M462 344 H716" stroke="#2fb9a0" stroke-width="3"/><path d="M708 337 l10 7 l-10 7" stroke="#2fb9a0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(800 344)"><path d="M-46-22C-60-16-70 22-60 35C-52 45-41 35-33 23H33C41 35 52 45 60 35C70 22 60-16 46-22C32-28-32-28-46-22Z" fill="#8f7cf6"/>
+<circle cx="-38" cy="-4" r="9.5" fill="#14161c"/><circle cx="37" cy="-4" r="8" fill="#eef0f6"/><circle cx="25" cy="5" r="4.5" fill="#14161c"/>
+<path d="M29-16q8-6 16 0M50-11q5 8 1 15" stroke="#eef0f6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="17" cy="16" r="6" fill="#14161c"/>
+<path d="M-22 14h12M-16 8v12" stroke="#14161c" stroke-width="4.5" stroke-linecap="round"/></g>
+<rect x="232" y="157" width="104" height="38" rx="19" fill="#2fb9a0"/>
+<text x="284" y="182" font-size="18" fill="#14161c" font-weight="700" text-anchor="middle">gcfill</text>
+<rect x="232" y="325" width="104" height="38" rx="19" fill="#2fb9a0"/>
+<text x="284" y="350" font-size="18" fill="#14161c" font-weight="700" text-anchor="middle">gcfill</text>
+</svg>
