@@ -96,7 +96,7 @@ static void call(int who) { uint64_t one = 1; if (write(who, &one, 8) < 0) retur
 
 static int has(const unsigned long *bits, int n) { return bits[n / (8 * sizeof *bits)] >> n % (8 * sizeof *bits) & 1; }
 
-/* Is it a gamepad with two sticks? Not a guitar, a keyboard or a mouse. Fills in where this one has what: most drivers have the
+/* Is it a gamepad with two sticks? Not a guitar, a keyboard or a mouse, and not what another program makes of the adapter itself. Fills in where this one has what: most drivers have the
    right stick on RX and RY and the triggers on Z and RZ; some have the stick on Z and RZ and the triggers on BRAKE and GAS; and
    triggers can be mere buttons */
 static int is_pad(int fd, struct pad *p) {
@@ -104,7 +104,7 @@ static int is_pad(int fd, struct pad *p) {
     ioctl(fd, EVIOCGBIT(EV_KEY, sizeof key), key); ioctl(fd, EVIOCGBIT(EV_ABS, sizeof abs), abs); ioctl(fd, EVIOCGNAME(sizeof name - 1), name); ioctl(fd, EVIOCGID, &id);
     int usual = has(abs, ABS_RX) && has(abs, ABS_RY), other = !usual && has(abs, ABS_Z) && has(abs, ABS_RZ);
     int code[6] = { ABS_X, ABS_Y, usual ? ABS_RX : ABS_Z, usual ? ABS_RY : ABS_RZ, usual ? ABS_Z : ABS_BRAKE, usual ? ABS_RZ : ABS_GAS };
-    if (!has(key, BTN_SOUTH) || !has(key, BTN_START) || !has(abs, ABS_X) || !has(abs, ABS_Y) || !(usual || other) || strcasestr(name, "x-plorer") || strcasestr(name, "guitar")) return 0;
+    if (!has(key, BTN_SOUTH) || !has(key, BTN_START) || !has(abs, ABS_X) || !has(abs, ABS_Y) || !(usual || other) || strcasestr(name, "x-plorer") || strcasestr(name, "guitar") || strcasestr(name, "gamecube adapter")) return 0;
     for (int i = 0; i < 6; i++) p->code[i] = has(abs, code[i]) && ioctl(fd, EVIOCGABS(code[i]), &p->abs[i]) >= 0 && p->abs[i].maximum > p->abs[i].minimum ? code[i] : -1;
     p->swapped = id.vendor != 0x054c && id.vendor != 0x057e;          /* Sony and Nintendo call the top button NORTH, all others the left one */
     return 1;

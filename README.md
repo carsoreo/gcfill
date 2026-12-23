@@ -63,7 +63,7 @@ Not to a GameCube controller: its bytes are passed on in the same call that read
 
 ## Good to know
 
-- Any gamepad with two sticks that Linux knows as one: Xbox, PlayStation, Switch Pro, 8BitDo and so on. Triggers that are only buttons are pulled all the way. So far I have played with 8BitDo pads; the others are tested with virtual pads that have their layout.
+- Any gamepad with two sticks that Linux knows as one: Xbox, PlayStation, Switch Pro, 8BitDo and so on. Triggers that are only buttons are pulled all the way. Played so far with a GameCube controller and 8BitDo pads together, in Project+; the other pads are tested with virtual ones that have their layout.
 - Rumble goes to GameCube controllers only, not to gamepads.
 - Which pad gets which slot follows the order in which they connect.
 - Online play sees what it always sees: the inputs of a GameCube controller. Tournaments may have their own rules about controllers.

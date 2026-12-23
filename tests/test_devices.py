@@ -85,8 +85,8 @@ class Tests(unittest.TestCase):
     def test_a_d_pad_of_buttons(self):
         a = self.pad(keys=(e.BTN_DPAD_UP, e.BTN_DPAD_DOWN, e.BTN_DPAD_LEFT, e.BTN_DPAD_RIGHT)); read(10); press(a, (e.EV_KEY, e.BTN_DPAD_UP, 1), (e.EV_KEY, e.BTN_DPAD_LEFT, 1)); self.assertEqual(read(2)[1][0][1], 128 + 16)
 
-    def test_not_the_guitar(self):
-        self.pad("RedOctane Guitar Hero X-plorer"); s = AbsInfo(0, -32768, 32767, 16, 128, 0); self.pad("one stick", axes=[(e.ABS_X, s), (e.ABS_Y, s)]); self.assertEqual([x[0] for x in read(10)[1]], [4] * 4)
+    def test_not_a_guitar_nor_the_adapter_itself(self):
+        self.pad("RedOctane Guitar Hero X-plorer"); self.pad("Wii U GameCube Adapter Port 1"); s = AbsInfo(0, -32768, 32767, 16, 128, 0); self.pad("one stick", axes=[(e.ABS_X, s), (e.ABS_Y, s)]); self.assertEqual([x[0] for x in read(10)[1]], [4] * 4)
 
     def test_more_pads_than_slots(self):
         adapter(0); [self.pad() for _ in range(5)]; _, s = read(10); self.assertEqual([x[0] for x in s], [0x14] * 4); self.assertEqual(s[0], REAL)
