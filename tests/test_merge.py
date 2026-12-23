@@ -56,6 +56,21 @@ class Slots(unittest.TestCase):
     def test_no_slot_left_and_then_one(self): self.t.join(0); self.assertEqual(self.t.play(0, 1, 2, 3), ["gc"] * 4); self.assertEqual(self.t.play(0, 1, 2), ["gc", "gc", "gc", 0])
 
 
+class Quit(unittest.TestCase):
+    def held(self, *steps):
+        """steps: time in ms, slot, second button byte, first byte of the slot"""
+        since, got = (C.c_int64 * 4)(), []
+        for ms, slot, buttons, kind in steps:
+            report = (C.c_ubyte * 37)(0x21); report[1 + 9 * slot] = kind; report[3 + 9 * slot] = buttons; got.append(LIB.gcfill_held(report, C.c_int64(ms), since))
+        return got
+
+    def test_two_seconds_of_z_and_start(self): [self.assertEqual(self.held((1, s, 3, 0x14), (2000, s, 3, 0x14), (2001, s, 3, 0x14)), [0, 0, 1]) for s in range(4)]
+    def test_letting_go_starts_again(self): self.assertEqual(self.held((1, 0, 3, 0x14), (1900, 0, 1, 0x14), (2100, 0, 3, 0x14), (4000, 0, 3, 0x14), (4100, 0, 3, 0x14)), [0, 0, 0, 0, 1])
+    def test_one_of_them_is_not_enough(self): [self.assertEqual(self.held((1, 0, b, 0x14), (9000, 0, b, 0x14)), [0, 0]) for b in (0, 1, 2, 13)]
+    def test_two_controllers_do_not_add_up(self): self.assertEqual(self.held((1, 0, 3, 0x14), (1500, 1, 3, 0x14), (2500, 1, 3, 0x14)), [0, 0, 0])
+    def test_an_empty_slot(self): self.assertEqual(self.held((1, 0, 3, 0x04), (9000, 0, 3, 0x04)), [0, 0])
+
+
 class Buttons(unittest.TestCase):
     def test_rest(self): self.assertEqual(state(), REST[1:])
 

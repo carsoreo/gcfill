@@ -57,6 +57,8 @@ By position, not by label:
 
 Start with `GCFILL_SWAP_AB=1` to have A at the bottom and B at the right.
 
+Start with `GCFILL_QUIT=1` to close the game by holding Z and Start for two seconds, on any of the controllers.
+
 ## Does it add delay?
 
 Not to a GameCube controller: its bytes are passed on in the same call that read them. For a gamepad, the newest state is already waiting when the adapter's report arrives. In the tests, a press shows up in the next report or the one after, also while another controller is being connected.

@@ -17,6 +17,7 @@
 #include <math.h>
 #include <poll.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -25,6 +26,7 @@
 #include <sys/eventfd.h>
 #include <sys/inotify.h>
 #include <sys/ioctl.h>
+#include <time.h>
 #include <unistd.h>
 
 enum { SIZE = 37, SLOTS = 4, MOST = 8, NEUTRAL = 8 };     /* NEUTRAL: reports at rest when a pad joins; the game takes its middle from the first */
@@ -87,6 +89,19 @@ void gcfill_merge(uint8_t *report, const int here[MOST], const uint64_t now[MOST
         v = seat[s].wait > 0 ? rest() : now[p]; if (seat[s].wait > 0) seat[s].wait--;
         report[1 + 9 * s] = 0x14; memcpy(report + 2 + 9 * s, &v, 8);              /* with a wire, and power for rumble */
     }
+}
+
+/* GCFILL_QUIT=1: Z and Start held for two seconds, on any controller, ends the game */
+static int quit;
+
+int gcfill_held(const uint8_t *report, int64_t ms, int64_t since[SLOTS]) {           /* since: 0 while the two are not down */
+    int yes = 0;
+    for (int s = 0; s < SLOTS; s++) {
+        if (!(report[1 + 9 * s] & 0x30) || (report[3 + 9 * s] & 3) != 3) since[s] = 0;
+        else if (!since[s]) since[s] = ms;
+        else if (ms - since[s] >= 2000) yes = 1;
+    }
+    return yes;
 }
 
 /* ---- two threads: one finds the pads, which can take half a second, the other only reads them */
@@ -179,6 +194,7 @@ static void *watch(void *none) {
 
 static void start(void) {
     pthread_t t; const char *swap = getenv("GCFILL_SWAP_AB"); swap_ab = swap && *swap == '1';
+    const char *q = getenv("GCFILL_QUIT"); quit = q && *q == '1';
     for (int k = 0; k < MOST; k++) atomic_store(&pads[k].now, rest());
     to_reader = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC); to_finder = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
     if (pthread_create(&t, NULL, watch, NULL) == 0) pthread_detach(t);
@@ -196,6 +212,11 @@ int libusb_interrupt_transfer(void *device, unsigned char end, unsigned char *da
         pthread_once(&once, start);
         for (int k = 0; k < MOST; k++) { here[k] = atomic_load(&pads[k].here); now[k] = atomic_load(&pads[k].now); }
         gcfill_merge(data, here, now, seats);
+        if (quit) {
+            static int64_t since[SLOTS], asked; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); int64_t ms = t.tv_sec * 1000LL + t.tv_nsec / 1000000 + 1;
+            if (!asked && gcfill_held(data, ms, since)) { asked = ms; kill(getpid(), SIGTERM); }
+            else if (asked && ms - asked > 4000) _exit(0);                    /* still here: the first process of a container does not get the signal */
+        }
     }
     return code;
 }
