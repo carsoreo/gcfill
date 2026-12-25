@@ -93,6 +93,12 @@ python3 tests/test_merge.py          # who gets which slot, and every button; ne
 sudo python3 tests/test_devices.py   # with virtual gamepads and a stand-in adapter; needs python-evdev and /dev/uinput
 ```
 
+## Support
+
+If this saved you some time, you can buy me a coffee. It stays free either way.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-187542?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/carsore)
+
 ## License
 
 [MIT](LICENSE). Not connected with Nintendo, the Dolphin project or Slippi.
