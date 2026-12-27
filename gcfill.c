@@ -29,7 +29,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { SIZE = 37, SLOTS = 4, MOST = 8, NEUTRAL = 8 };     /* NEUTRAL: reports at rest when a pad joins; the game takes its middle from the first */
+enum { SIZE = 37, SLOTS = 4, MOST = 8, NEUTRAL = 100 };   /* NEUTRAL: ms at rest when a pad joins; the game takes its middle from the first. Not a count: an adapter sends 125 to 1000 a second */
 
 enum { FREE, PLAYS, LEFT };                               /* the finder makes FREE to PLAYS and LEFT to FREE, the reader PLAYS to LEFT */
 
@@ -70,10 +70,10 @@ uint64_t gcfill_bytes(unsigned keys, const double axis[6], int hatx, int haty) {
 
 /* ---- who plays where */
 
-struct seat { int pad, joined, wait; };                   /* pad: its index or -1 */
+struct seat { int pad, joined; int64_t rests; };          /* pad: its index or -1; rests: until then, in ms */
 static struct seat seats[SLOTS] = { { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 } };
 
-void gcfill_merge(uint8_t *report, const int here[MOST], const uint64_t now[MOST], struct seat *seat) {
+void gcfill_merge(uint8_t *report, const int here[MOST], const uint64_t now[MOST], struct seat *seat, int64_t ms) {
     int sits[MOST] = { 0 };
     for (int s = 0; s < SLOTS; s++) {
         int p = seat[s].pad;
@@ -82,11 +82,11 @@ void gcfill_merge(uint8_t *report, const int here[MOST], const uint64_t now[MOST
     }
     for (int p = 0; p < MOST; p++)
         for (int s = 0; here[p] && !sits[p] && s < SLOTS; s++)
-            if (seat[s].pad < 0 && !(report[1 + 9 * s] & 0x30)) { seat[s] = (struct seat){ p, here[p], NEUTRAL }; sits[p] = 1; }
+            if (seat[s].pad < 0 && !(report[1 + 9 * s] & 0x30)) { seat[s] = (struct seat){ p, here[p], ms + NEUTRAL }; sits[p] = 1; }
     for (int s = 0; s < SLOTS; s++) {
         uint64_t v; int p = seat[s].pad;
         if (p < 0) continue;
-        v = seat[s].wait > 0 ? rest() : now[p]; if (seat[s].wait > 0) seat[s].wait--;
+        v = ms < seat[s].rests ? rest() : now[p];
         report[1 + 9 * s] = 0x14; memcpy(report + 2 + 9 * s, &v, 8);              /* with a wire, and power for rumble */
     }
 }
@@ -216,9 +216,10 @@ int libusb_interrupt_transfer(void *device, unsigned char end, unsigned char *da
     if (code == 0 && end & 0x80 && done && *done == SIZE && length >= SIZE && data[0] == 0x21) {           /* only the adapter's report; one thread reads it */
         pthread_once(&once, start);
         for (int k = 0; k < MOST; k++) { here[k] = atomic_load(&pads[k].here); now[k] = atomic_load(&pads[k].now); }
-        gcfill_merge(data, here, now, seats);
+        struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); int64_t ms = t.tv_sec * 1000LL + t.tv_nsec / 1000000 + 1;
+        gcfill_merge(data, here, now, seats, ms);
         if (quit) {
-            static int64_t since[SLOTS], asked; static int sent; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); int64_t ms = t.tv_sec * 1000LL + t.tv_nsec / 1000000 + 1;
+            static int64_t since[SLOTS], asked; static int sent;
             if (!asked && gcfill_held(data, ms, since)) { asked = ms; announce(); }
             else if (asked && !sent && ms - asked >= 200) { sent = 1; kill(getpid(), SIGTERM); }       /* time to take a last picture */
             else if (asked && ms - asked > 4000) _exit(0);                    /* still here: the first process of a container does not get the signal */

@@ -11,7 +11,7 @@ REST = [0x14, 0, 0, 128, 128, 128, 128, 0, 0]
 
 
 class Seat(C.Structure):
-    _fields_ = [("pad", C.c_int), ("joined", C.c_int), ("wait", C.c_int)]
+    _fields_ = [("pad", C.c_int), ("joined", C.c_int), ("rests", C.c_int64)]
 
 
 def state(keys=0, axis=(0, 0, 0, 0, -1, -1), hat=(0, 0)):
@@ -20,16 +20,16 @@ def state(keys=0, axis=(0, 0, 0, 0, -1, -1), hat=(0, 0)):
 
 class Table:
     """four slots and up to eight pads"""
-    def __init__(self): self.seats = (Seat * 4)(*(Seat(-1, 0, 0) for _ in range(4))); self.here = [0] * 8; self.count = 0
+    def __init__(self): self.seats = (Seat * 4)(*(Seat(-1, 0, 0) for _ in range(4))); self.here = [0] * 8; self.count = self.ms = 0
     def join(self, pad): self.count += 1; self.here[pad] = self.count
     def leave(self, pad): self.here[pad] = 0
 
-    def play(self, *real, times=9):
+    def play(self, *real, times=15, every=8):
         """the four slots after some reports; pad n presses nothing and pulls its left trigger by n + 1"""
         for _ in range(times):
             report = (C.c_ubyte * 37)(0x21, *sum((REAL if s in real else EMPTY for s in range(4)), []))
             now = (C.c_uint64 * 8)(*(int.from_bytes(bytes([0, 0, 128, 128, 128, 128, n + 1, 0]), "little") for n in range(8)))
-            LIB.gcfill_merge(report, (C.c_int * 8)(*self.here), now, self.seats)
+            LIB.gcfill_merge(report, (C.c_int * 8)(*self.here), now, self.seats, C.c_int64(self.ms)); self.ms += every
         slots = [list(report[1 + 9 * s:10 + 9 * s]) for s in range(4)]
         return ["gc" if s == REAL else None if s == EMPTY else s[7] - 1 for s in slots]
 
@@ -43,8 +43,9 @@ class Slots(unittest.TestCase):
     def test_more_pads_than_slots(self): [self.t.join(n) for n in range(6)]; self.assertEqual(self.t.play(1), [0, "gc", 1, 2])
 
     def test_a_new_pad_rests_first(self):
-        """the game takes the middle of the sticks from the first reports"""
-        self.t.join(0); self.assertEqual(self.t.play(0, times=8)[1], -1); self.assertEqual(self.t.play(0, times=1)[1], 0)
+        """the game takes the middle of the sticks from the first reports: a tenth of a second, however fast the adapter is"""
+        for every, times in (8, 13), (1, 100):
+            self.setUp(); self.t.join(0); self.assertEqual(self.t.play(0, times=times, every=every)[1], -1); self.assertEqual(self.t.play(0, times=1)[1], 0)
 
     def test_leaving_frees_the_slot_and_moves_nobody(self):
         for n in range(3): self.t.join(n)
